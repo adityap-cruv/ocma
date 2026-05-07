@@ -4,7 +4,7 @@ import dotenv
 dotenv.load_dotenv()
 
 
-MONGO_URL = "mongodb+srv://aadityasoni901:6vyazKeqJemF4jlG@genuin.ambrxx9.mongodb.net"
+MONGO_URL = <mongo_uri>
 DB_NAME = os.getenv("DB_NAME", "genuin")
 SHARD_ID = int(os.getenv("SHARD_ID", 0))       # This Node's ID
 TOTAL_NODES = int(os.getenv("TOTAL_NODES", 1)) # Total Shards
