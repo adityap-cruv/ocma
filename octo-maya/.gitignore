@@ -1,0 +1,65 @@
+# Byte-compiled files / Python cache
+*.pyc
+*.pyo
+*.pyd
+__pycache__/
+*.cover
+*.so
+
+# Virtual environment directories
+venv/
+env/
+ENV/
+.venv/
+.myenv/
+
+# Environment variable files (e.g., for configuration/secrets)
+.env
+.env.*
+
+# Django specific files
+db.sqlite3
+*.log
+staticfiles/
+*.pot
+*.py[cod]
+
+# IDE/editor specific files
+.vscode/
+.idea/
+*.swp
+*~
+*.sublime-project
+*.sublime-workspace
+
+# macOS specific files
+.DS_Store
+
+# Test and coverage reports
+.coverage
+htmlcov/
+.tox/
+nosetests.xml
+coverage.xml
+*.cover
+*.egg-info/
+
+# Build-related files
+build/
+dist/
+*.egg
+*.manifest
+*.spec
+
+# Node.js dependency directories (if applicable)
+node_modules/
+
+# AWS Lambda specific (if applicable)
+.aws-sam/
+grant_db_permissions.py
+traing.json
+
+# Local
+__local__/
+@_debug_logs/
+src/@_debug_logs/

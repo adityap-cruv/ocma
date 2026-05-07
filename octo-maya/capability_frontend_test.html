@@ -1,0 +1,1594 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Capability Draft Test Client</title>
+  <style>
+    :root {
+      --bg: #f4efe6;
+      --panel: #fffaf2;
+      --panel-strong: #fffdf8;
+      --line: #d7c8ae;
+      --text: #2d2418;
+      --muted: #766853;
+      --accent: #0f766e;
+      --accent-soft: #d9f0ec;
+      --danger: #b42318;
+      --danger-soft: #fde7e2;
+      --ok: #166534;
+      --ok-soft: #dff6e6;
+      --pending: #9a6700;
+      --pending-soft: #fff0c2;
+      --shadow: 0 18px 40px rgba(45, 36, 24, 0.08);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --mono: "SFMono-Regular", "Menlo", "Monaco", monospace;
+      --sans: "Avenir Next", "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--text);
+      background:
+        radial-gradient(circle at top right, rgba(15, 118, 110, 0.12), transparent 28%),
+        linear-gradient(180deg, #fbf7ef 0%, var(--bg) 100%);
+    }
+
+    main {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 32px 20px 56px;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4vw, 3.3rem);
+    }
+
+    h2 {
+      font-size: 1.1rem;
+      margin-bottom: 16px;
+    }
+
+    p {
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .hero {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .hero p {
+      max-width: 760px;
+      color: var(--muted);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 440px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .panel-header {
+      padding: 20px 20px 0;
+    }
+
+    .panel-body {
+      padding: 20px;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    label {
+      display: grid;
+      gap: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel-strong);
+      color: var(--text);
+      padding: 12px 14px;
+      font: inherit;
+    }
+
+    textarea {
+      min-height: 104px;
+      resize: vertical;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 120ms ease, opacity 120ms ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .ghost {
+      background: rgba(255, 255, 255, 0.55);
+      color: var(--text);
+      border: 1px dashed var(--line);
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .error-banner, .success-banner {
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.94rem;
+      margin-bottom: 14px;
+    }
+
+    .error-banner {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid rgba(180, 35, 24, 0.2);
+    }
+
+    .success-banner {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border: 1px solid rgba(22, 101, 52, 0.18);
+    }
+
+    details {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.55);
+      overflow: hidden;
+    }
+
+    summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 14px 16px;
+      font-weight: 700;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .reasoning-box {
+      margin-top: 8px;
+    }
+
+    .reasoning-text {
+      white-space: pre-wrap;
+      padding: 0 16px 16px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .timeline-item {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.62);
+    }
+
+    .timeline-item.child {
+      margin-left: 22px;
+      background: rgba(246, 242, 232, 0.95);
+    }
+
+    .timeline-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .badge.pending {
+      background: var(--pending-soft);
+      color: var(--pending);
+    }
+
+    .badge.ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .badge.error {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .tool-caption {
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .tool-detail {
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+
+    .content-stack {
+      display: grid;
+      gap: 20px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .draft-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .editor-section, .preview-section {
+      display: grid;
+      gap: 16px;
+    }
+
+    .preview-card {
+      display: grid;
+      gap: 14px;
+      padding: 20px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(251, 247, 238, 0.92));
+      border: 1px solid var(--line);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #124b46;
+      font-size: 0.83rem;
+      font-weight: 700;
+    }
+
+    .agent-card {
+      display: grid;
+      gap: 10px;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .agent-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .agent-name {
+      font-weight: 800;
+    }
+
+    .mono {
+      font-family: var(--mono);
+      font-size: 0.84rem;
+    }
+
+    .agent-form {
+      display: grid;
+      gap: 12px;
+    }
+
+    .save-result {
+      display: grid;
+      gap: 8px;
+      font-size: 0.92rem;
+    }
+
+    .small {
+      font-size: 0.84rem;
+    }
+
+    .endpoint-note {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .api-tester {
+      margin-bottom: 20px;
+    }
+
+    .api-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .result-box {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.62);
+      display: grid;
+      gap: 10px;
+    }
+
+    .result-meta {
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    pre {
+      margin: 0;
+      background: #f8f3ea;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      overflow-x: auto;
+      max-height: 260px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel-strong);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 880px;
+      font-size: 0.82rem;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    th {
+      background: #f5eddf;
+      font-weight: 700;
+    }
+
+    @media (max-width: 1120px) {
+      .layout,
+      .draft-grid,
+      .api-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .row {
+        grid-template-columns: 1fr;
+      }
+
+      main {
+        padding: 24px 14px 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <h1>Capability Draft Test Client</h1>
+      <p>
+        This page exercises the streaming capability planner on localhost, shows parent and child tool activity,
+        exposes the muted reasoning panel, and lets you save the approved draft through the same backend flow.
+      </p>
+    </section>
+
+    <section class="panel api-tester">
+      <div class="panel-header">
+        <h2>Capability List + Categories API Tester</h2>
+      </div>
+      <div class="panel-body api-grid">
+        <section class="form-grid">
+          <h3>Categories</h3>
+          <form id="categories-form" class="form-grid">
+            <label>
+              Type
+              <select id="categories-type">
+                <option value="">all</option>
+                <option value="task">task</option>
+                <option value="goal">goal</option>
+              </select>
+            </label>
+            <div class="button-row">
+              <button id="categories-fetch" class="secondary" type="submit">Fetch Categories</button>
+            </div>
+          </form>
+          <div class="result-box">
+            <div id="categories-meta" class="result-meta">No request yet.</div>
+            <pre id="categories-json">{
+  "status": "idle"
+}</pre>
+          </div>
+        </section>
+
+        <section class="form-grid">
+          <h3>Capabilities Filter</h3>
+          <form id="capabilities-form" class="form-grid">
+            <div class="row">
+              <label>
+                Owner
+                <input id="cap-owner" type="text" placeholder="brand-1">
+              </label>
+              <label>
+                Octo Head Brand ID
+                <input id="cap-octo-head-brand-id" type="text" placeholder="brand-1">
+              </label>
+            </div>
+
+            <div class="row">
+              <label>
+                Category Type
+                <select id="cap-category">
+                  <option value="">all</option>
+                  <option value="task">task</option>
+                  <option value="goal">goal</option>
+                </select>
+              </label>
+              <label>
+                Title Contains
+                <input id="cap-title-contains" type="text" placeholder="story">
+              </label>
+            </div>
+
+            <div class="row">
+              <label>
+                Task Category ID
+                <input id="cap-task-category-id" type="text">
+              </label>
+              <label>
+                Task Subcategory ID
+                <input id="cap-task-subcategory-id" type="text">
+              </label>
+            </div>
+
+            <div class="row">
+              <label>
+                Goal Category ID
+                <input id="cap-goal-category-id" type="text">
+              </label>
+              <label>
+                Goal Subcategory ID
+                <input id="cap-goal-subcategory-id" type="text">
+              </label>
+            </div>
+
+            <div class="row">
+              <label>
+                Min Agents
+                <input id="cap-min-agents" type="number" min="0">
+              </label>
+              <label>
+                Max Agents
+                <input id="cap-max-agents" type="number" min="0">
+              </label>
+            </div>
+
+            <div class="row">
+              <label>
+                Min Collab Communities
+                <input id="cap-min-collab-communities" type="number" min="0">
+              </label>
+              <label>
+                Max Collab Communities
+                <input id="cap-max-collab-communities" type="number" min="0">
+              </label>
+            </div>
+
+            <div class="row">
+              <label>
+                Min Knowledge Contributors
+                <input id="cap-min-knowledge-contributors" type="number" min="0">
+              </label>
+              <label>
+                Max Knowledge Contributors
+                <input id="cap-max-knowledge-contributors" type="number" min="0">
+              </label>
+            </div>
+
+            <div class="row">
+              <label>
+                Sort By
+                <select id="cap-sort-by">
+                  <option value="created_at">created_at</option>
+                  <option value="updated_at">updated_at</option>
+                  <option value="title">title</option>
+                  <option value="owner">owner</option>
+                  <option value="agents">agents</option>
+                  <option value="collab_communities">collab_communities</option>
+                  <option value="knowledge_contributors">knowledge_contributors</option>
+                  <option value="likes">likes</option>
+                  <option value="protected_last_months">protected_last_months</option>
+                  <option value="domains">domains</option>
+                  <option value="followings">followings</option>
+                </select>
+              </label>
+              <label>
+                Sort Order
+                <select id="cap-sort-order">
+                  <option value="desc">desc</option>
+                  <option value="asc">asc</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="button-row">
+              <button id="capabilities-fetch" class="secondary" type="submit">Fetch Capabilities</button>
+            </div>
+          </form>
+          <div class="result-box">
+            <div id="capabilities-meta" class="result-meta">No request yet.</div>
+            <div id="capabilities-table" class="table-wrap hidden"></div>
+            <pre id="capabilities-json">{
+  "status": "idle"
+}</pre>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="layout">
+      <aside class="panel">
+        <div class="panel-header">
+          <h2>Request</h2>
+        </div>
+        <div class="panel-body">
+          <form id="request-form" class="form-grid">
+            <label>
+              API Base URL
+              <input id="api-base" type="text" value="http://localhost:8000">
+            </label>
+
+            <label>
+              Planner Model
+              <input id="planner-model" type="text" value="openai/gpt-oss-120b">
+            </label>
+
+            <label>
+              Brand ID
+              <input id="brand-id" type="text" value="brand-local">
+            </label>
+
+            <label>
+              Created By
+              <input id="created-by" type="text" value="tester-local">
+            </label>
+
+            <label>
+              Capability Intent
+              <textarea id="intent">basic image to kids story with single agent in very short prompts</textarea>
+            </label>
+
+            <div class="button-row">
+              <button id="generate-button" class="primary" type="submit">Generate Draft</button>
+              <button id="stop-button" class="secondary" type="button" disabled>Stop Stream</button>
+              <button id="reset-button" class="ghost" type="button">Reset UI</button>
+            </div>
+
+            <p class="endpoint-note">
+              This page uses `POST /capabilities/generate-draft` with fetch streaming and
+              `POST /capabilities/save-approved` for persistence.
+            </p>
+          </form>
+        </div>
+      </aside>
+
+      <section class="content-stack">
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Generation Stream</h2>
+          </div>
+          <div class="panel-body">
+            <div class="status-bar">
+              <span id="run-status" class="pill">Idle</span>
+              <span id="planner-model-pill" class="pill muted">No run yet</span>
+              <span id="status-message" class="pill muted">Waiting</span>
+            </div>
+
+            <div id="error-banner" class="error-banner hidden"></div>
+            <div id="success-banner" class="success-banner hidden"></div>
+
+            <details id="reasoning-details" class="reasoning-box">
+              <summary>Muted reasoning</summary>
+              <div id="reasoning-text" class="reasoning-text"></div>
+            </details>
+
+            <div id="timeline" class="timeline"></div>
+          </div>
+        </section>
+
+        <section id="draft-panel" class="panel hidden">
+          <div class="panel-header">
+            <h2>Capability Draft</h2>
+          </div>
+          <div class="panel-body">
+            <div class="draft-grid">
+              <section class="editor-section">
+                <div class="status-bar">
+                  <span class="pill">Editor</span>
+                  <span id="draft-source-pill" class="pill muted">No draft yet</span>
+                </div>
+
+                <form id="draft-form" class="form-grid"></form>
+              </section>
+
+              <section class="preview-section">
+                <div class="status-bar">
+                  <span class="pill">Preview</span>
+                  <span class="pill muted">Marketplace-style</span>
+                </div>
+
+                <div id="preview-root"></div>
+
+                <div class="button-row">
+                  <button id="edit-button" class="secondary" type="button">Edit Draft</button>
+                  <button id="add-button" class="primary" type="button">Add Capability</button>
+                </div>
+
+                <div id="save-result" class="save-result hidden"></div>
+              </section>
+            </div>
+          </div>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      status: "idle",
+      model: "",
+      statusMessage: "",
+      reasoningText: "",
+      reasoningCollapsed: false,
+      toolSteps: [],
+      draft: null,
+      error: "",
+      saveResult: null,
+      showDraftWidget: false,
+      lastDraftSource: "",
+      streamController: null,
+      isSaving: false,
+      timelineCounter: 0
+    };
+
+    const elements = {
+      requestForm: document.getElementById("request-form"),
+      apiBase: document.getElementById("api-base"),
+      plannerModel: document.getElementById("planner-model"),
+      brandId: document.getElementById("brand-id"),
+      createdBy: document.getElementById("created-by"),
+      intent: document.getElementById("intent"),
+      generateButton: document.getElementById("generate-button"),
+      stopButton: document.getElementById("stop-button"),
+      resetButton: document.getElementById("reset-button"),
+      runStatus: document.getElementById("run-status"),
+      plannerModelPill: document.getElementById("planner-model-pill"),
+      statusMessage: document.getElementById("status-message"),
+      errorBanner: document.getElementById("error-banner"),
+      successBanner: document.getElementById("success-banner"),
+      reasoningDetails: document.getElementById("reasoning-details"),
+      reasoningText: document.getElementById("reasoning-text"),
+      timeline: document.getElementById("timeline"),
+      draftPanel: document.getElementById("draft-panel"),
+      draftSourcePill: document.getElementById("draft-source-pill"),
+      draftForm: document.getElementById("draft-form"),
+      previewRoot: document.getElementById("preview-root"),
+      editButton: document.getElementById("edit-button"),
+      addButton: document.getElementById("add-button"),
+      saveResult: document.getElementById("save-result"),
+      categoriesForm: document.getElementById("categories-form"),
+      categoriesType: document.getElementById("categories-type"),
+      categoriesMeta: document.getElementById("categories-meta"),
+      categoriesJson: document.getElementById("categories-json"),
+      capabilitiesForm: document.getElementById("capabilities-form"),
+      capabilitiesMeta: document.getElementById("capabilities-meta"),
+      capabilitiesTable: document.getElementById("capabilities-table"),
+      capabilitiesJson: document.getElementById("capabilities-json"),
+      capOwner: document.getElementById("cap-owner"),
+      capOctoHeadBrandId: document.getElementById("cap-octo-head-brand-id"),
+      capCategory: document.getElementById("cap-category"),
+      capTaskCategoryId: document.getElementById("cap-task-category-id"),
+      capTaskSubcategoryId: document.getElementById("cap-task-subcategory-id"),
+      capGoalCategoryId: document.getElementById("cap-goal-category-id"),
+      capGoalSubcategoryId: document.getElementById("cap-goal-subcategory-id"),
+      capTitleContains: document.getElementById("cap-title-contains"),
+      capMinAgents: document.getElementById("cap-min-agents"),
+      capMaxAgents: document.getElementById("cap-max-agents"),
+      capMinCollabCommunities: document.getElementById("cap-min-collab-communities"),
+      capMaxCollabCommunities: document.getElementById("cap-max-collab-communities"),
+      capMinKnowledgeContributors: document.getElementById("cap-min-knowledge-contributors"),
+      capMaxKnowledgeContributors: document.getElementById("cap-max-knowledge-contributors"),
+      capSortBy: document.getElementById("cap-sort-by"),
+      capSortOrder: document.getElementById("cap-sort-order")
+    };
+
+    function resetStateForRun() {
+      state.status = "idle";
+      state.model = "";
+      state.statusMessage = "";
+      state.reasoningText = "";
+      state.reasoningCollapsed = false;
+      state.toolSteps = [];
+      state.draft = null;
+      state.error = "";
+      state.saveResult = null;
+      state.showDraftWidget = false;
+      state.lastDraftSource = "";
+      state.timelineCounter = 0;
+    }
+
+    function hardReset() {
+      if (state.streamController) {
+        state.streamController.abort();
+        state.streamController = null;
+      }
+      resetStateForRun();
+      state.isSaving = false;
+      render();
+    }
+
+    function setDraftFromEvent(draft, source) {
+      state.draft = draft;
+      state.showDraftWidget = true;
+      state.lastDraftSource = source;
+    }
+
+    function getApiUrl(path) {
+      return `${elements.apiBase.value.trim().replace(/\/$/, "")}${path}`;
+    }
+
+    function toIntOrUndefined(value) {
+      const normalized = String(value || "").trim();
+      if (!normalized) {
+        return undefined;
+      }
+      const parsed = Number(normalized);
+      return Number.isFinite(parsed) ? parsed : undefined;
+    }
+
+    function setJsonResult(node, payload) {
+      node.textContent = JSON.stringify(payload, null, 2);
+    }
+
+    function parseJsonSafely(text) {
+      if (!text) {
+        return {};
+      }
+      try {
+        return JSON.parse(text);
+      } catch {
+        return { raw: text };
+      }
+    }
+
+    function renderCapabilitiesTable(capabilities) {
+      if (!Array.isArray(capabilities) || !capabilities.length) {
+        elements.capabilitiesTable.classList.add("hidden");
+        elements.capabilitiesTable.innerHTML = "";
+        return;
+      }
+
+      const rows = capabilities.map((item) => `
+        <tr>
+          <td>${escapeHtml(item.id)}</td>
+          <td>${escapeHtml(item.title)}</td>
+          <td>${escapeHtml(item.owner)}</td>
+          <td>${escapeHtml(String(item.is_added))}</td>
+          <td>${escapeHtml(String(item.agents))}</td>
+          <td>${escapeHtml(String(item.collab_communities))}</td>
+          <td>${escapeHtml(String(item.knowledge_contributors))}</td>
+          <td>${escapeHtml(item.task_category_id || "")}</td>
+          <td>${escapeHtml(item.goal_category_id || "")}</td>
+        </tr>
+      `).join("");
+
+      elements.capabilitiesTable.classList.remove("hidden");
+      elements.capabilitiesTable.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Title</th>
+              <th>Owner</th>
+              <th>Is Added</th>
+              <th>Agents</th>
+              <th>Collab</th>
+              <th>Knowledge</th>
+              <th>Task Category</th>
+              <th>Goal Category</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    async function fetchCategoriesForTest() {
+      const params = new URLSearchParams();
+      const type = elements.categoriesType.value.trim();
+      if (type) {
+        params.set("type", type);
+      }
+      const query = params.toString();
+      const path = query ? `/categories?${query}` : "/categories";
+      const url = getApiUrl(path);
+      elements.categoriesMeta.textContent = `Loading ${url}`;
+      try {
+        const response = await fetch(url, {
+          method: "GET",
+          headers: { "Content-Type": "application/json" }
+        });
+        const text = await response.text();
+        const payload = parseJsonSafely(text);
+        if (!response.ok) {
+          throw new Error(payload.detail || payload.raw || text || `HTTP ${response.status}`);
+        }
+        const count = typeof payload.count === "number" ? payload.count : 0;
+        elements.categoriesMeta.textContent = `GET ${path} -> ${count} categories`;
+        setJsonResult(elements.categoriesJson, payload);
+      } catch (error) {
+        elements.categoriesMeta.textContent = `GET ${path} failed`;
+        setJsonResult(elements.categoriesJson, { error: error.message || String(error) });
+      }
+    }
+
+    async function fetchCapabilitiesForTest() {
+      const params = new URLSearchParams();
+      const put = (key, value) => {
+        if (value !== undefined && String(value).trim() !== "") {
+          params.set(key, String(value).trim());
+        }
+      };
+
+      put("owner", elements.capOwner.value);
+      put("octo_head_brand_id", elements.capOctoHeadBrandId.value);
+      put("category", elements.capCategory.value);
+      put("task_category_id", elements.capTaskCategoryId.value);
+      put("task_subcategory_id", elements.capTaskSubcategoryId.value);
+      put("goal_category_id", elements.capGoalCategoryId.value);
+      put("goal_subcategory_id", elements.capGoalSubcategoryId.value);
+      put("title_contains", elements.capTitleContains.value);
+      put("min_agents", toIntOrUndefined(elements.capMinAgents.value));
+      put("max_agents", toIntOrUndefined(elements.capMaxAgents.value));
+      put("min_collab_communities", toIntOrUndefined(elements.capMinCollabCommunities.value));
+      put("max_collab_communities", toIntOrUndefined(elements.capMaxCollabCommunities.value));
+      put(
+        "min_knowledge_contributors",
+        toIntOrUndefined(elements.capMinKnowledgeContributors.value)
+      );
+      put(
+        "max_knowledge_contributors",
+        toIntOrUndefined(elements.capMaxKnowledgeContributors.value)
+      );
+      put("sort_by", elements.capSortBy.value);
+      put("sort_order", elements.capSortOrder.value);
+
+      const query = params.toString();
+      const path = query ? `/capabilities/filter?${query}` : "/capabilities/filter";
+      const url = getApiUrl(path);
+      elements.capabilitiesMeta.textContent = `Loading ${url}`;
+      try {
+        const response = await fetch(url, {
+          method: "GET",
+          headers: { "Content-Type": "application/json" }
+        });
+        const text = await response.text();
+        const payload = parseJsonSafely(text);
+        if (!response.ok) {
+          throw new Error(payload.detail || payload.raw || text || `HTTP ${response.status}`);
+        }
+        const count = typeof payload.count === "number" ? payload.count : 0;
+        elements.capabilitiesMeta.textContent = `GET /capabilities/filter -> ${count} capabilities`;
+        renderCapabilitiesTable(payload.capabilities || []);
+        setJsonResult(elements.capabilitiesJson, payload);
+      } catch (error) {
+        elements.capabilitiesMeta.textContent = "GET /capabilities/filter failed";
+        renderCapabilitiesTable([]);
+        setJsonResult(elements.capabilitiesJson, { error: error.message || String(error) });
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll("\"", "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function renderTimeline() {
+      if (!state.toolSteps.length) {
+        elements.timeline.innerHTML = '<p class="muted small">No tool activity yet.</p>';
+        return;
+      }
+
+      elements.timeline.innerHTML = state.toolSteps.map((step) => {
+        const detailParts = [];
+        detailParts.push(`Iteration ${step.iteration}`);
+        if (step.source === "child") {
+          detailParts.push(`Nested under ${step.parentTool}`);
+          detailParts.push(`Child agent ${step.childAgent}`);
+        }
+        if (step.primaryModel) {
+          detailParts.push(`Primary model ${step.primaryModel}`);
+        }
+        if (step.renderModel) {
+          detailParts.push(`Rendered with ${step.renderModel}`);
+        }
+        if (typeof step.rowCount === "number") {
+          detailParts.push(`Rows ${step.rowCount}`);
+        }
+        if (step.status === "error" && step.errorMessage) {
+          detailParts.push(step.errorMessage);
+        }
+        return `
+          <div class="timeline-item ${step.source === "child" ? "child" : ""}">
+            <div class="timeline-meta">
+              <span class="badge ${step.status}">${escapeHtml(step.status)}</span>
+              <span class="pill">${escapeHtml(step.tool)}</span>
+              <span class="pill muted">${escapeHtml(step.source)}</span>
+            </div>
+            <div class="tool-caption">${escapeHtml(step.caption)}</div>
+            <div class="tool-detail">${escapeHtml(detailParts.join(" • "))}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderDraftForm() {
+      if (!state.draft) {
+        elements.draftForm.innerHTML = "";
+        return;
+      }
+
+      const draft = state.draft;
+      const agentBlocks = draft.agents.map((agent, index) => `
+        <div class="agent-card">
+          <div class="agent-header">
+            <div class="agent-name">Agent ${index + 1}</div>
+            <button class="secondary small" type="button" data-remove-agent="${index}">Remove</button>
+          </div>
+          <div class="agent-form">
+            <label>
+              Name
+              <input data-agent-field="${index}:name" value="${escapeHtml(agent.name)}">
+            </label>
+            <label>
+              Description
+              <textarea data-agent-field="${index}:description">${escapeHtml(agent.description)}</textarea>
+            </label>
+            <div class="row">
+              <label>
+                Modality
+                <input data-agent-field="${index}:modality" value="${escapeHtml(agent.modality)}">
+              </label>
+              <label>
+                LLM Model
+                <input data-agent-field="${index}:llm_model" value="${escapeHtml(agent.llm_model)}">
+              </label>
+            </div>
+            <label>
+              System Prompt
+              <textarea data-agent-field="${index}:system_prompt">${escapeHtml(agent.system_prompt)}</textarea>
+            </label>
+          </div>
+        </div>
+      `).join("");
+
+      elements.draftForm.innerHTML = `
+        <div class="row">
+          <label>
+            Title
+            <input data-draft-field="title" value="${escapeHtml(draft.title)}">
+          </label>
+          <label>
+            Description
+            <textarea data-draft-field="description">${escapeHtml(draft.description)}</textarea>
+          </label>
+        </div>
+
+        <div class="row">
+          <label>
+            Task
+            <input data-draft-field="task" value="${escapeHtml(draft.task)}">
+          </label>
+          <label>
+            Sub-task
+            <input data-draft-field="sub_task" value="${escapeHtml(draft.sub_task)}">
+          </label>
+        </div>
+
+        <div class="row">
+          <label>
+            Goal
+            <input data-draft-field="goal" value="${escapeHtml(draft.goal)}">
+          </label>
+          <label>
+            Sub-goal
+            <input data-draft-field="sub_goal" value="${escapeHtml(draft.sub_goal)}">
+          </label>
+        </div>
+
+        <label>
+          Agent Orchestration Prompt
+          <textarea data-draft-field="agent_orchestration_prompt">${escapeHtml(draft.agent_orchestration_prompt)}</textarea>
+        </label>
+
+        <div class="status-bar">
+          <span class="pill">Agents</span>
+          <span class="pill muted">${draft.agents.length} planned</span>
+        </div>
+
+        <div class="form-grid">${agentBlocks}</div>
+
+        <div class="button-row">
+          <button id="add-agent-button" class="ghost" type="button">Add Agent</button>
+        </div>
+      `;
+    }
+
+    function renderPreview() {
+      if (!state.draft) {
+        elements.previewRoot.innerHTML = '<p class="muted small">No draft to preview yet.</p>';
+        return;
+      }
+
+      const draft = state.draft;
+      const chips = [draft.task, draft.sub_task, draft.goal, draft.sub_goal]
+        .filter(Boolean)
+        .map((value) => `<span class="chip">${escapeHtml(value)}</span>`)
+        .join("");
+
+      const agents = draft.agents.map((agent) => `
+        <div class="agent-card">
+          <div class="agent-header">
+            <div>
+              <div class="agent-name">${escapeHtml(agent.name)}</div>
+              <div class="tool-detail">${escapeHtml(agent.description)}</div>
+            </div>
+            <div class="mono">${escapeHtml(agent.llm_model)}</div>
+          </div>
+          <div class="chips">
+            <span class="chip">${escapeHtml(agent.modality)}</span>
+          </div>
+          <div class="tool-detail"><strong>System prompt:</strong> ${escapeHtml(agent.system_prompt)}</div>
+        </div>
+      `).join("");
+
+      elements.previewRoot.innerHTML = `
+        <div class="preview-card">
+          <div class="status-bar">
+            <span class="pill">Capability Preview</span>
+            <span class="pill muted">${escapeHtml(state.lastDraftSource || "final")}</span>
+          </div>
+          <div>
+            <h3>${escapeHtml(draft.title)}</h3>
+            <p class="muted">${escapeHtml(draft.description)}</p>
+          </div>
+          <div class="chips">${chips}</div>
+          <div>
+            <div class="tool-caption">Orchestration</div>
+            <div class="tool-detail">${escapeHtml(draft.agent_orchestration_prompt)}</div>
+          </div>
+          <div class="form-grid">${agents}</div>
+        </div>
+      `;
+    }
+
+    function renderSaveResult() {
+      if (!state.saveResult) {
+        elements.saveResult.classList.add("hidden");
+        elements.saveResult.innerHTML = "";
+        return;
+      }
+
+      const result = state.saveResult;
+      const agentNames = (result.agents || []).map((agent) => agent.name).join(", ");
+      elements.saveResult.classList.remove("hidden");
+      elements.saveResult.innerHTML = `
+        <div class="success-banner">
+          Added capability <span class="mono">${escapeHtml(result.capability_id)}</span>
+        </div>
+        <div><strong>Task:</strong> ${escapeHtml(result.task_category.title)} / ${escapeHtml(result.task_subcategory.title)}</div>
+        <div><strong>Goal:</strong> ${escapeHtml(result.goal_category.title)} / ${escapeHtml(result.goal_subcategory.title)}</div>
+        <div><strong>Agents:</strong> ${escapeHtml(agentNames || "None")}</div>
+        <div><strong>Octo Head:</strong> ${escapeHtml(result.octo_head?.title || "None")} <span class="mono">${escapeHtml(result.octo_head?.id || "")}</span></div>
+      `;
+    }
+
+    function renderDraftArea() {
+      const visible = Boolean(state.showDraftWidget && state.draft);
+      elements.draftPanel.classList.toggle("hidden", !visible);
+      elements.draftSourcePill.textContent = state.lastDraftSource ? `Draft from ${state.lastDraftSource}` : "No draft yet";
+      if (!visible) {
+        return;
+      }
+      renderDraftForm();
+      renderPreview();
+      renderSaveResult();
+    }
+
+    function renderBanners() {
+      if (state.error) {
+        elements.errorBanner.textContent = state.error;
+        elements.errorBanner.classList.remove("hidden");
+      } else {
+        elements.errorBanner.classList.add("hidden");
+      }
+
+      if (state.status === "completed" && state.draft && !state.saveResult) {
+        elements.successBanner.textContent = "Draft ready. Review it and click Add Capability when you are satisfied.";
+        elements.successBanner.classList.remove("hidden");
+      } else {
+        elements.successBanner.classList.add("hidden");
+      }
+    }
+
+    function renderReasoning() {
+      elements.reasoningText.textContent = state.reasoningText || "No reasoning received yet.";
+      if (state.reasoningCollapsed) {
+        elements.reasoningDetails.removeAttribute("open");
+      } else {
+        elements.reasoningDetails.setAttribute("open", "open");
+      }
+    }
+
+    function renderTopState() {
+      elements.runStatus.textContent = state.status.toUpperCase();
+      elements.plannerModelPill.textContent = state.model ? `Model ${state.model}` : "No run yet";
+      elements.statusMessage.textContent = state.statusMessage || "Waiting";
+      elements.generateButton.disabled = state.status === "streaming" || state.isSaving;
+      elements.stopButton.disabled = state.status !== "streaming";
+      elements.addButton.disabled = !state.draft || state.isSaving;
+      elements.addButton.textContent = state.isSaving ? "Adding..." : "Add Capability";
+    }
+
+    function render() {
+      renderTopState();
+      renderBanners();
+      renderReasoning();
+      renderTimeline();
+      renderDraftArea();
+    }
+
+    function onToolStart(data) {
+      state.timelineCounter += 1;
+      state.toolSteps.push({
+        id: `${data.iteration || 0}-${state.timelineCounter}`,
+        caption: data.caption || data.tool || "Tool call",
+        tool: data.tool || "unknown_tool",
+        iteration: data.iteration || 0,
+        status: "pending",
+        source: data.source === "child" ? "child" : "parent",
+        parentTool: data.parent_tool,
+        childAgent: data.child_agent,
+        primaryModel: "",
+        renderModel: "",
+        rowCount: undefined,
+        errorMessage: ""
+      });
+    }
+
+    function onToolResult(data) {
+      const step = [...state.toolSteps].reverse().find((item) =>
+        item.tool === data.tool &&
+        item.caption === data.caption &&
+        item.status === "pending" &&
+        item.source === (data.source === "child" ? "child" : "parent")
+      );
+      if (step) {
+        step.status = data.status === "ok" ? "ok" : "error";
+        step.primaryModel = data.primary_model || "";
+        step.renderModel = data.render_model || "";
+        step.rowCount = typeof data.row_count === "number" ? data.row_count : undefined;
+        step.errorMessage = data.status === "error" ? (data.message || "Tool failed") : "";
+      }
+
+      if (
+        data.source === "parent" &&
+        data.tool === "render_capability" &&
+        data.status === "ok" &&
+        data.draft
+      ) {
+        setDraftFromEvent(data.draft, "render_capability");
+        state.reasoningCollapsed = true;
+      }
+    }
+
+    function handleCapabilityDraftEvent(event, data) {
+      if (event === "start") {
+        state.status = "streaming";
+        state.model = data.model || "";
+        state.statusMessage = data.message || "Generation started";
+        render();
+        return;
+      }
+
+      if (event === "status") {
+        state.statusMessage = data.message || "";
+        render();
+        return;
+      }
+
+      if (event === "reasoning") {
+        state.reasoningText += data.text || "";
+        render();
+        return;
+      }
+
+      if (event === "tool_start") {
+        onToolStart(data);
+        render();
+        return;
+      }
+
+      if (event === "tool_result") {
+        onToolResult(data);
+        render();
+        return;
+      }
+
+      if (event === "final") {
+        if (data.draft) {
+          setDraftFromEvent(data.draft, "final");
+        }
+        state.reasoningCollapsed = true;
+        render();
+        return;
+      }
+
+      if (event === "error") {
+        state.status = "failed";
+        state.error = data.message || "Unknown error";
+        render();
+        return;
+      }
+
+      if (event === "done") {
+        state.status = data.status === "completed" ? "completed" : "failed";
+        if (state.streamController) {
+          state.streamController = null;
+        }
+        render();
+      }
+    }
+
+    async function streamCapabilityDraft(body, onEvent, signal) {
+      const response = await fetch(getApiUrl("/capabilities/generate-draft"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal
+      });
+
+      if (!response.ok || !response.body) {
+        const errorText = await response.text();
+        throw new Error(`Failed to generate capability draft: ${errorText}`);
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder("utf-8");
+      let buffer = "";
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) {
+          break;
+        }
+
+        buffer += decoder.decode(value, { stream: true });
+        const chunks = buffer.split("\n\n");
+        buffer = chunks.pop() || "";
+
+        for (const chunk of chunks) {
+          let eventName = "message";
+          let dataText = "";
+          for (const line of chunk.split("\n")) {
+            if (line.startsWith("event:")) {
+              eventName = line.slice(6).trim();
+            } else if (line.startsWith("data:")) {
+              dataText += line.slice(5).trim();
+            }
+          }
+          if (!dataText) {
+            continue;
+          }
+          try {
+            onEvent(eventName, JSON.parse(dataText));
+          } catch (error) {
+            onEvent("error", { message: `Malformed stream payload: ${error.message}` });
+          }
+        }
+      }
+    }
+
+    async function saveApprovedCapability(body) {
+      const response = await fetch(getApiUrl("/capabilities/save-approved"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`Failed to save capability: ${errorText}`);
+      }
+
+      return response.json();
+    }
+
+    function syncDraftFromForm() {
+      if (!state.draft) {
+        return;
+      }
+
+      document.querySelectorAll("[data-draft-field]").forEach((input) => {
+        const field = input.getAttribute("data-draft-field");
+        state.draft[field] = input.value;
+      });
+
+      document.querySelectorAll("[data-agent-field]").forEach((input) => {
+        const [indexText, field] = input.getAttribute("data-agent-field").split(":");
+        const index = Number(indexText);
+        if (!state.draft.agents[index]) {
+          return;
+        }
+        state.draft.agents[index][field] = input.value;
+      });
+    }
+
+    function addAgent() {
+      if (!state.draft) {
+        return;
+      }
+      state.draft.agents.push({
+        name: "New Agent",
+        description: "",
+        modality: "text->text",
+        system_prompt: "",
+        llm_model: ""
+      });
+      render();
+    }
+
+    function removeAgent(index) {
+      if (!state.draft) {
+        return;
+      }
+      state.draft.agents.splice(index, 1);
+      render();
+    }
+
+    elements.requestForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (state.streamController) {
+        state.streamController.abort();
+      }
+
+      resetStateForRun();
+      state.status = "streaming";
+      state.statusMessage = "Connecting";
+      state.streamController = new AbortController();
+      render();
+
+      try {
+        await streamCapabilityDraft(
+          {
+            prompt: elements.intent.value.trim(),
+            model: elements.plannerModel.value.trim()
+          },
+          handleCapabilityDraftEvent,
+          state.streamController.signal
+        );
+      } catch (error) {
+        if (error.name === "AbortError") {
+          state.status = "failed";
+          state.error = "Stream stopped by user";
+        } else {
+          state.status = "failed";
+          state.error = error.message || "Failed to stream capability draft";
+        }
+      } finally {
+        state.streamController = null;
+        render();
+      }
+    });
+
+    elements.stopButton.addEventListener("click", () => {
+      if (state.streamController) {
+        state.streamController.abort();
+      }
+    });
+
+    elements.categoriesForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      await fetchCategoriesForTest();
+    });
+
+    elements.capabilitiesForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      await fetchCapabilitiesForTest();
+    });
+
+    elements.resetButton.addEventListener("click", () => {
+      hardReset();
+    });
+
+    elements.editButton.addEventListener("click", () => {
+      if (!state.showDraftWidget) {
+        return;
+      }
+      elements.draftForm.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    elements.addButton.addEventListener("click", async () => {
+      syncDraftFromForm();
+      if (!state.draft) {
+        return;
+      }
+      state.isSaving = true;
+      state.error = "";
+      state.saveResult = null;
+      render();
+      try {
+        state.saveResult = await saveApprovedCapability({
+          brand_id: elements.brandId.value.trim(),
+          created_by: elements.createdBy.value.trim(),
+          capability: state.draft
+        });
+      } catch (error) {
+        state.error = error.message || "Failed to save capability";
+      } finally {
+        state.isSaving = false;
+        render();
+      }
+    });
+
+    document.addEventListener("input", (event) => {
+      if (
+        event.target.matches("[data-draft-field]") ||
+        event.target.matches("[data-agent-field]")
+      ) {
+        syncDraftFromForm();
+        renderPreview();
+      }
+    });
+
+    document.addEventListener("click", (event) => {
+      const removeAgentIndex = event.target.getAttribute("data-remove-agent");
+      if (removeAgentIndex != null) {
+        removeAgent(Number(removeAgentIndex));
+        return;
+      }
+      if (event.target.id === "add-agent-button") {
+        addAgent();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
